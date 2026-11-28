@@ -246,7 +246,7 @@ class Game:
         save.clear()
         self.inventory = Inventory()
         self.level_index = 1
-        self.intro = intro_module.Intro()
+        self.intro = intro_module.make_intro()
         self.state = INTRO
 
     def _arrive(self) -> None:

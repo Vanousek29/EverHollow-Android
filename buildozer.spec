@@ -11,7 +11,10 @@ package.domain = org.everhollow
 source.dir = .
 
 # Ktere pripony souboru se zabali do APK. Doplni se podle toho, co hra pouziva.
-source.include_exts = py,png,jpg,jpeg,ttf,otf,ogg,wav,mp3,m4a,aac,flac,json,txt,mp4,webm,opus
+# mp4/webm zamerne NE: puvodni intro video (43 MB) je jen pro PC (PyAV). Na
+# Androidu se prehrava predrender (assets/intro/prerender/ = jpg + wav + json),
+# takze original do APK nepatri a jen by ho zbytecne nafoukl.
+source.include_exts = py,png,jpg,jpeg,ttf,otf,ogg,wav,mp3,m4a,aac,flac,json,txt,opus
 
 # Co z repa NEzabalovat (testy, cache, git, build artefakty)
 source.exclude_dirs = tests,.git,.github,bin,.buildozer,__pycache__,.venv,.vscode

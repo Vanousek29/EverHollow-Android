@@ -354,6 +354,25 @@ class Intro:
                                 VIEW.height - text.get_height() - 20))
 
 
+def make_intro():
+    """Vrati prehravac intra podle platformy.
+
+    Na Androidu PyAV (`import av`) neni k dispozici, takze se misto nej pouzije
+    predrenderovana sekvence snimku + zvuk (android/intro_player.py), pokud ji
+    `tools/prerender_intro.py` vyrobil a je v APK. Jinak (a vzdy na PC) se
+    pouzije puvodni Intro s PyAV. Rozhrani obou je stejne (finished, update,
+    draw, handle_event, skip), takze main.py si nevsimne rozdilu.
+    """
+    try:
+        from android import platform as _plat
+        from android.intro_player import FramesIntro
+    except Exception:  # noqa: BLE001 - chybejici modul nesmi shodit hru
+        return Intro()
+    if _plat.is_android() and FramesIntro.available():
+        return FramesIntro()
+    return Intro()
+
+
 class Arrival:
     """Konec intra uz ve hre: svet a nazev, pak sjezd kamery na Rose.
 
