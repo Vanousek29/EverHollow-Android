@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# save data a lokalni nastaveni
+savegame.json
+settings.json
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# lokalni ovladani
+keybinds.json
+
+# Android build (Buildozer / python-for-android)
+.buildozer/
+bin/
+*.apk
+*.aab

@@ -1,0 +1,33 @@
+name: Build Android APK
+
+# Vybuildi APK na kazdy push a da se spustit i rucne (tlacitko "Run workflow").
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: Buildozer debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      # Komunitni akce, ktera uvnitr nainstaluje Android SDK/NDK + Buildozer
+      # a spusti build. Nepotrebujes Android Studio ani nic lokalne.
+      - name: Build with Buildozer
+        uses: ArtemSBulgakov/buildozer-action@v1
+        id: buildozer
+        with:
+          command: buildozer android debug
+          buildozer_version: stable
+
+      # Hotove APK nahraje do "Artifacts" u tohoto behu (dole na strance behu).
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: everhollow-apk
+          path: ${{ steps.buildozer.outputs.filename }}
+          if-no-files-found: error
