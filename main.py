@@ -43,6 +43,8 @@ from src.player import Player
 from src.settings import FPS, TITLE, color
 from src.view import VIEW
 
+from android import touch_controls, platform as android_platform
+
 # Herni stavy
 MENU = "menu"
 OPTIONS = "options"
@@ -129,6 +131,12 @@ class Game:
         self._hud_cards = []
         self._world_visible = False
         self.apply_video()
+
+        # Dotykove ovladani (jen na Androidu, nebo na PC s EVERHOLLOW_TOUCH=1).
+        # install() napatchuje pygame.key.get_pressed; resize() se znovu vola
+        # v _fit_view pri kazde zmene velikosti okna.
+        touch_controls.install()
+        touch_controls.resize(self.screen.get_size())
 
         self.clock = pygame.time.Clock()
         self.fonts = {
@@ -229,6 +237,8 @@ class Game:
             self.options.resize()
         if getattr(self, "controls", None) is not None:
             self.controls.resize()
+        # dotykova tlacitka se prepocitaji podle nove velikosti obrazovky
+        touch_controls.resize(self.screen.get_size())
 
     # --- Prubeh hry ---
     def start_new_game(self) -> None:
@@ -503,6 +513,9 @@ class Game:
 
     def handle_events(self) -> None:
         for event in pygame.event.get():
+            # overlay dotyku dostane event jako prvni - muze postnout
+            # synteticke KEYDOWN/KEYUP, ktere zpracuji handlery nize
+            touch_controls.handle_event(event)
             if event.type == pygame.QUIT:
                 self.running = False
                 return
@@ -819,6 +832,9 @@ class Game:
 
     # --- Update ---
     def update(self) -> None:
+        # rozlozeni dotykovych tlacitek: ve hre D-pad + akce, jinde menu
+        touch_controls.set_mode("play" if self.state == PLAYING else "menu")
+
         if self.banner_timer > 0:
             self.banner_timer -= 1
 
@@ -1295,6 +1311,8 @@ class Game:
             ui = self._frame
         target.blit(ui, (0, 0))
         self._world_visible = False
+        # dotykova tlacitka az uplne nahore, pres cely obraz vcetne letterboxu
+        touch_controls.draw(self.screen)
         pygame.display.flip()
 
     def _draw_hud(self, target: pygame.Surface) -> None:
