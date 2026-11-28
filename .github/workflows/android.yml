@@ -1,10 +1,15 @@
 name: Build Android APK
 
 # Vybuildi APK na kazdy push a da se spustit i rucne (tlacitko "Run workflow").
+# Na main (a pri rucnim spusteni) navic vytvori Release s hotovym APK ke stazeni.
 on:
   push:
     branches: [ "**" ]
   workflow_dispatch:
+
+# Potreba, aby workflow mohl vytvorit Release (nahrat APK).
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -31,3 +36,19 @@ jobs:
           name: everhollow-apk
           path: ${{ steps.buildozer.outputs.filename }}
           if-no-files-found: error
+
+      # A hlavne: vytvori Release, odkud se APK da stahnout primo (bez rozbalovani).
+      # Jen na main nebo pri rucnim spusteni, at nevznika release z kazde vetve.
+      - name: Publish APK to Release
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: EverHollow APK (build ${{ github.run_number }})
+          body: |
+            Debug APK hry EverHollow pro Android.
+
+            Instalace: stahni `*.apk` nize, prenes do telefonu a nainstaluj
+            (povolit "instalace z neznamych zdroju"). Ovladani je dotykove.
+          files: ${{ steps.buildozer.outputs.filename }}
+          fail_on_unmatched_files: true
